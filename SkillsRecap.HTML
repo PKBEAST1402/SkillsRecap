@@ -4346,7 +4346,7 @@
         var remote = snap.val();
         if (!remote) return;
         _fbReceiving = true;
-        state.checked      = Object.assign({}, state.checked || {}, remote.checked || {});
+        state.checked      = Object.assign({}, remote.checked || {}, state.checked || {});
         state.notes        = (remote.notes !== undefined) ? remote.notes : (state.notes || '');
         state.lastCompleted = Object.assign({}, state.lastCompleted || {}, remote.lastCompleted || {});
         applyStateToDOM();
@@ -4484,24 +4484,26 @@
       const skillId = section.id.replace('skill-', '');
       const sDone  = section.querySelectorAll('.tag.done').length;
       const sTotal = section.querySelectorAll('.tag').length;
-      const sPct   = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
+      const sPct       = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
+      const sPctActual = sTotal ? (sDone / sTotal) * 100 : 0;
       const pctStr = sPct + '%';
       /* Sidebar */
       const sbFill = document.getElementById('sb-fill-' + skillId);
       const sbPct  = document.getElementById('sb-pct-' + skillId);
-      if (sbFill) sbFill.style.width = pctStr;
+      if (sbFill) sbFill.style.width = sPctActual + '%';
       if (sbPct)  sbPct.textContent  = pctStr;
       /* Homepage card */
       const hpFill = document.getElementById('hp-fill-' + skillId);
       const hpPct  = document.getElementById('hp-pct-' + skillId);
-      if (hpFill) hpFill.style.width = pctStr;
+      if (hpFill) hpFill.style.width = sPctActual + '%';
       if (hpPct)  hpPct.textContent  = pctStr;
       grandDone  += sDone;
       grandTotal += sTotal;
     });
 
     /* Homepage overall stats */
-    const overallPct = grandTotal ? Math.round((grandDone / grandTotal) * 100) : 0;
+    const overallPct       = grandTotal ? Math.round((grandDone / grandTotal) * 100) : 0;
+    const overallPctActual = grandTotal ? (grandDone / grandTotal) * 100 : 0;
     const hpFill  = document.getElementById('hp-fill');
     const hpLabel = document.getElementById('hp-label');
     const hpTotal = document.getElementById('hp-total');
@@ -4510,7 +4512,7 @@
     if (hpTotal) hpTotal.textContent = grandTotal;
     if (hpDone)  hpDone.textContent  = grandDone;
     if (hpPctEl) hpPctEl.textContent = overallPct + '%';
-    if (hpFill)  hpFill.style.width  = overallPct + '%';
+    if (hpFill)  hpFill.style.width  = overallPctActual + '%';
     if (hpLabel) hpLabel.innerHTML   = grandDone === 0
       ? 'Click any skill to start'
       : '<strong>' + overallPct + '%</strong> overall &nbsp;·&nbsp; ' + grandDone + ' of ' + grandTotal + ' topics done';
@@ -4528,7 +4530,8 @@
     const skillId = section.id.replace('skill-', '');
     const done  = section.querySelectorAll('.tag.done').length;
     const total = section.querySelectorAll('.tag').length;
-    const pct   = total ? Math.round((done / total) * 100) : 0;
+    const pct       = total ? Math.round((done / total) * 100) : 0;
+    const pctActual = total ? (done / total) * 100 : 0;
     const pctStr = pct + '%';
     const hTotal = section.querySelector('[data-hero="total"]');
     const hDone  = section.querySelector('[data-hero="done"]');
@@ -4539,7 +4542,7 @@
     if (hTotal) hTotal.textContent = total;
     if (hDone)  hDone.textContent  = done;
     if (hPct)   hPct.textContent   = pctStr;
-    if (hFill)  hFill.style.width  = pctStr;
+    if (hFill)  hFill.style.width  = pctActual + '%';
     if (hLabel) hLabel.innerHTML   = done === 0
       ? 'Click any topic to mark it done'
       : '<strong>' + pct + '%</strong> complete &nbsp;·&nbsp; ' + done + ' of ' + total + ' topics done';
@@ -4596,6 +4599,7 @@
     }
 
     if (loaded) state = loaded;
+    state.checked       = state.checked       || {};
     state.lastCompleted = state.lastCompleted || {};
 
     Object.entries(state.checked || {}).forEach(([tid, done]) => {
