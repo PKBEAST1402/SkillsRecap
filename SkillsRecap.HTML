@@ -4486,16 +4486,17 @@
       const sTotal = section.querySelectorAll('.tag').length;
       const sPct       = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
       const sPctActual = sTotal ? (sDone / sTotal) * 100 : 0;
-      const pctStr = sPct + '%';
+      const sFillWidth = sDone > 0 ? Math.max(sPctActual, 1) : 0;
+      const pctStr = (sDone > 0 && sPct === 0) ? '< 1%' : sPct + '%';
       /* Sidebar */
       const sbFill = document.getElementById('sb-fill-' + skillId);
       const sbPct  = document.getElementById('sb-pct-' + skillId);
-      if (sbFill) sbFill.style.width = sPctActual + '%';
+      if (sbFill) sbFill.style.width = sFillWidth + '%';
       if (sbPct)  sbPct.textContent  = pctStr;
       /* Homepage card */
       const hpFill = document.getElementById('hp-fill-' + skillId);
       const hpPct  = document.getElementById('hp-pct-' + skillId);
-      if (hpFill) hpFill.style.width = sPctActual + '%';
+      if (hpFill) hpFill.style.width = sFillWidth + '%';
       if (hpPct)  hpPct.textContent  = pctStr;
       grandDone  += sDone;
       grandTotal += sTotal;
@@ -4504,6 +4505,8 @@
     /* Homepage overall stats */
     const overallPct       = grandTotal ? Math.round((grandDone / grandTotal) * 100) : 0;
     const overallPctActual = grandTotal ? (grandDone / grandTotal) * 100 : 0;
+    const overallFillWidth = grandDone > 0 ? Math.max(overallPctActual, 1) : 0;
+    const overallPctStr    = (grandDone > 0 && overallPct === 0) ? '< 1%' : overallPct + '%';
     const hpFill  = document.getElementById('hp-fill');
     const hpLabel = document.getElementById('hp-label');
     const hpTotal = document.getElementById('hp-total');
@@ -4511,17 +4514,17 @@
     const hpPctEl = document.getElementById('hp-pct');
     if (hpTotal) hpTotal.textContent = grandTotal;
     if (hpDone)  hpDone.textContent  = grandDone;
-    if (hpPctEl) hpPctEl.textContent = overallPct + '%';
-    if (hpFill)  hpFill.style.width  = overallPctActual + '%';
+    if (hpPctEl) hpPctEl.textContent = overallPctStr;
+    if (hpFill)  hpFill.style.width  = overallFillWidth + '%';
     if (hpLabel) hpLabel.innerHTML   = grandDone === 0
       ? 'Click any skill to start'
-      : '<strong>' + overallPct + '%</strong> overall &nbsp;·&nbsp; ' + grandDone + ' of ' + grandTotal + ' topics done';
+      : '<strong>' + overallPctStr + '</strong> overall &nbsp;·&nbsp; ' + grandDone + ' of ' + grandTotal + ' topics done';
 
     /* Active section hero stats */
     updateActiveHero();
 
     /* Topbar */
-    setText('topbar-pct', overallPct + '%');
+    setText('topbar-pct', overallPctStr);
   }
 
   function updateActiveHero() {
@@ -4530,9 +4533,10 @@
     const skillId = section.id.replace('skill-', '');
     const done  = section.querySelectorAll('.tag.done').length;
     const total = section.querySelectorAll('.tag').length;
-    const pct       = total ? Math.round((done / total) * 100) : 0;
-    const pctActual = total ? (done / total) * 100 : 0;
-    const pctStr = pct + '%';
+    const pct        = total ? Math.round((done / total) * 100) : 0;
+    const pctActual  = total ? (done / total) * 100 : 0;
+    const fillWidth  = done > 0 ? Math.max(pctActual, 1) : 0;
+    const pctStr     = (done > 0 && pct === 0) ? '< 1%' : pct + '%';
     const hTotal = section.querySelector('[data-hero="total"]');
     const hDone  = section.querySelector('[data-hero="done"]');
     const hPct   = section.querySelector('[data-hero="pct"]');
@@ -4542,10 +4546,10 @@
     if (hTotal) hTotal.textContent = total;
     if (hDone)  hDone.textContent  = done;
     if (hPct)   hPct.textContent   = pctStr;
-    if (hFill)  hFill.style.width  = pctActual + '%';
+    if (hFill)  hFill.style.width  = fillWidth + '%';
     if (hLabel) hLabel.innerHTML   = done === 0
       ? 'Click any topic to mark it done'
-      : '<strong>' + pct + '%</strong> complete &nbsp;·&nbsp; ' + done + ' of ' + total + ' topics done';
+      : '<strong>' + pctStr + '</strong> complete &nbsp;·&nbsp; ' + done + ' of ' + total + ' topics done';
 
     /* Last completed topic */
     const lc = (state.lastCompleted || {})[skillId];
