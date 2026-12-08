@@ -4318,9 +4318,21 @@
     if (lbl) lbl.textContent = label;
   }
 
+  function fbSanitizeKeys(checked) {
+    var out = {};
+    Object.entries(checked || {}).forEach(function(e) { out[e[0].replace(/\./g, ',')] = e[1]; });
+    return out;
+  }
+  function fbDeserializeKeys(checked) {
+    var out = {};
+    Object.entries(checked || {}).forEach(function(e) { out[e[0].replace(/,/g, '.')] = e[1]; });
+    return out;
+  }
+
   function fbWrite() {
     if (!fbDb || _fbReceiving) return;
-    fbDb.ref(FB_PATH).set(state).catch(function() { fbSetStatus('error', 'save error'); });
+    var fbState = { checked: fbSanitizeKeys(state.checked), notes: state.notes, lastCompleted: state.lastCompleted || {} };
+    fbDb.ref(FB_PATH).set(fbState).catch(function() { fbSetStatus('error', 'save error'); });
   }
 
   function applyStateToDOM() {
@@ -4346,7 +4358,7 @@
         var remote = snap.val();
         if (!remote) return;
         _fbReceiving = true;
-        state.checked      = Object.assign({}, remote.checked || {}, state.checked || {});
+        state.checked      = Object.assign({}, fbDeserializeKeys(remote.checked), state.checked || {});
         state.notes        = (remote.notes !== undefined) ? remote.notes : (state.notes || '');
         state.lastCompleted = Object.assign({}, state.lastCompleted || {}, remote.lastCompleted || {});
         applyStateToDOM();
