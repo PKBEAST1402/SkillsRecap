@@ -1,2 +1,1 @@
-# SkillsRecap
-SkillsRecap
+URL: https://pkbeast1402.github.io/SkillsRecap/SkillsRecap.HTML
